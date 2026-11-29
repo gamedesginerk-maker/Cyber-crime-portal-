@@ -126,4 +126,65 @@
 </body>
 </html>
 
+<script>
+const canvas = document.getElementById("matrix-bg");
+const ctx = canvas.getContext("2d");
+
+const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 14;
+let drops = [];
+
+function resizeMatrix() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const columns = Math.ceil(innerWidth / fontSize);
+  drops = Array.from({length: columns}, () =>
+    Math.random() * -50
+  );
+}
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0, 8, 3, 0.12)";
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+
+  ctx.fillStyle = "#00ff66";
+  ctx.font = fontSize + "px monospace";
+
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * fontSize, y * fontSize);
+
+    if (y * fontSize > innerHeight && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  });
+}
+
+resizeMatrix();
+window.addEventListener("resize", resizeMatrix);
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(drawMatrix, 65);
+}
+</script>
+
 <canvas id="matrix-bg"></canvas>
+
+#matrix-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.30;
+  background: #020805;
+}
+
+
